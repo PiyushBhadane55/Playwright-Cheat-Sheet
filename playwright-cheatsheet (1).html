@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playwright Cheat Sheet</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+
+header {
+  background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%);
+  border-bottom: 2px solid #2d3a4f;
+  padding: 24px 40px;
+  display: flex; align-items: center; gap: 14px;
+}
+header .logo { font-size: 2rem; }
+header h1 { font-size: 1.6rem; font-weight: 700; color: #e2e8f0; }
+header p { color: #64748b; font-size: 0.85rem; margin-top: 2px; }
+
+.search-bar {
+  padding: 10px 40px;
+  background: #0f1117;
+  border-bottom: 1px solid #1e2a3a;
+  position: sticky; top: 0; z-index: 200;
+}
+.search-bar input {
+  width: 100%; max-width: 480px;
+  padding: 8px 16px;
+  background: #1a1f2e;
+  border: 1px solid #2d3a4f;
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  outline: none;
+}
+.search-bar input:focus { border-color: #4f86f7; }
+
+.tabs-wrap {
+  position: sticky; top: 43px; z-index: 100;
+  background: #0f1117;
+  border-bottom: 2px solid #1e2a3a;
+  overflow-x: auto;
+}
+.tabs-wrap::-webkit-scrollbar { height: 3px; }
+.tabs-wrap::-webkit-scrollbar-thumb { background: #2d3a4f; }
+.tabs { display: flex; padding: 0 40px; min-width: max-content; }
+.tab {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: #64748b;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  user-select: none;
+}
+.tab:hover { color: #94a3b8; }
+.tab.active { color: #4f86f7; border-bottom-color: #4f86f7; font-weight: 600; }
+
+.content { padding: 26px 40px; }
+.section { display: none; }
+.section.active { display: block; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+
+.card { background: #1a1f2e; border: 1px solid #2d3a4f; border-radius: 12px; overflow: hidden; }
+.card-header {
+  padding: 11px 15px;
+  background: #151a27;
+  border-bottom: 1px solid #2d3a4f;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-header .icon { font-size: 1rem; }
+.card-header h3 { font-size: 0.88rem; font-weight: 600; color: #94a3b8; }
+.card-body { padding: 13px 15px; }
+
+.cmd {
+  margin-bottom: 9px;
+  padding: 9px 11px;
+  background: #0f1117;
+  border-radius: 7px;
+  border-left: 3px solid #2d3a4f;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.cmd:hover { border-left-color: #4f86f7; background: #131820; }
+.cmd:last-child { margin-bottom: 0; }
+.cmd code {
+  font-family: 'Cascadia Code','Fira Code','Consolas',monospace;
+  font-size: 0.77rem;
+  color: #7dd3fc;
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.55;
+}
+.cmd .desc { font-size: 0.72rem; color: #64748b; margin-top: 4px; line-height: 1.4; }
+
+.badge {
+  display: inline-block;
+  font-size: 0.62rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge.cli       { background: #1e3a5f; color: #7dd3fc; }
+.badge.ts        { background: #3a2e0a; color: #fbbf24; }
+.badge.agent     { background: #2d1a4f; color: #c084fc; }
+.badge.planner   { background: #2d1a1a; color: #f87171; }
+.badge.generator { background: #1a2d1a; color: #4ade80; }
+.badge.executor  { background: #1a1a2d; color: #818cf8; }
+.badge.new       { background: #1a3a2e; color: #34d399; }
+.badge.vscode    { background: #1a2a3f; color: #38bdf8; }
+
+.prompt-box {
+  background: #0f1117;
+  border: 1px dashed #3b5270;
+  border-radius: 7px;
+  padding: 10px 12px;
+  margin-bottom: 9px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.prompt-box:hover { border-color: #4f86f7; }
+.prompt-box:last-child { margin-bottom: 0; }
+.prompt-label {
+  font-size: 0.67rem;
+  color: #4f86f7;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  letter-spacing: 0.05em;
+}
+.prompt-box code {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 0.79rem;
+  color: #e2e8f0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  display: block;
+}
+.prompt-box .desc { font-size: 0.71rem; color: #64748b; margin-top: 4px; }
+
+h2.section-title { font-size: 0.95rem; color: #64748b; margin-bottom: 16px; font-weight: 500; }
+
+.copy-toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: #4f86f7; color: #fff;
+  padding: 8px 16px; border-radius: 8px;
+  font-size: 0.82rem; font-weight: 600;
+  opacity: 0; transform: translateY(8px);
+  transition: all 0.22s; pointer-events: none;
+  z-index: 9999;
+}
+.copy-toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 768px) {
+  .content { padding: 14px 12px; }
+  header { padding: 16px 12px; }
+  .tabs { padding: 0 12px; }
+  .search-bar { padding: 8px 12px; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎭</div>
+  <div>
+    <h1>Playwright Cheat Sheet</h1>
+    <p>CLI · Agents · Planner · Generator · Executor · VS Code · CI/CD</p>
+  </div>
+</header>
+
+<div class="search-bar">
+  <input id="searchInput" type="text" placeholder="🔍  Search all commands..." oninput="filterCards()" />
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs" id="tabsContainer">
+    <div class="tab active"  data-section="install">📦 Install</div>
+    <div class="tab"         data-section="cli">⚡ CLI</div>
+    <div class="tab"         data-section="agents">🤖 Agents CLI</div>
+    <div class="tab"         data-section="vscode">🖥️ VS Code + AI</div>
+    <div class="tab"         data-section="agentarch">🧩 Architecture</div>
+    <div class="tab"         data-section="prompts">💬 Prompts</div>
+    <div class="tab"         data-section="selectors">🎯 Selectors</div>
+    <div class="tab"         data-section="actions">🖱️ Actions</div>
+    <div class="tab"         data-section="assertions">✅ Assertions</div>
+    <div class="tab"         data-section="config">⚙️ Config</div>
+    <div class="tab"         data-section="network">🌐 Network</div>
+    <div class="tab"         data-section="debug">🐛 Debug</div>
+    <div class="tab"         data-section="ci">🚀 CI/CD</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════════════════════ INSTALL ══ -->
+<div class="section active" id="section-install">
+  <h2 class="section-title">Installation &amp; Project Setup</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">📦</span><h3>Install Playwright</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npm init playwright@latest</code><div class="desc">Interactive setup — config, example tests, browser install</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npm install @playwright/test</code><div class="desc">Install as dev dependency only</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright install</code><div class="desc">Download all browsers (Chromium, Firefox, WebKit)</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright install chromium</code><div class="desc">Install only Chromium</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright install --with-deps</code><div class="desc">Install browsers + OS dependencies (use in CI)</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright --version</code><div class="desc">Check installed version</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">📄</span><h3>Basic Test File</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>import { test, expect } from '@playwright/test';
+
+test('page title check', async ({ page }) => {
+  await page.goto('https://example.com');
+  await expect(page).toHaveTitle(/Example/);
+});</code><div class="desc">Minimal test structure</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ CLI ══ -->
+<div class="section" id="section-cli">
+  <h2 class="section-title">CLI Run Commands</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">▶️</span><h3>Run Tests</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test</code><div class="desc">Run all tests</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test tests/login.spec.ts</code><div class="desc">Run specific file</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --headed</code><div class="desc">Run with browser visible</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --debug</code><div class="desc">Open Playwright Inspector</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --ui</code><div class="desc">Interactive UI mode</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test -g "login"</code><div class="desc">Run tests matching pattern</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🎛️</span><h3>Filter &amp; Control</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --project=chromium</code><div class="desc">Run only on Chromium</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --workers=4</code><div class="desc">Set parallel workers</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --retries=2</code><div class="desc">Retry failing tests</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --timeout=60000</code><div class="desc">Global timeout (ms)</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --shard=1/3</code><div class="desc">Shard tests across machines</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --last-failed</code><div class="desc">Rerun only failed tests</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🎬</span><h3>Codegen &amp; Record</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright codegen https://example.com</code><div class="desc">Record actions as test code</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright codegen --save-storage=auth.json</code><div class="desc">Record and save session/cookies</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright screenshot https://example.com out.png</code><div class="desc">Screenshot via CLI</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright show-report</code><div class="desc">Open last HTML report</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --reporter=html</code><div class="desc">Generate HTML report</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ AGENTS CLI ══ -->
+<div class="section" id="section-agents">
+  <h2 class="section-title">🤖 Playwright Agents — CLI Commands</h2>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🚀</span><h3>Init Agents</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright init-agents</code><div class="desc">Scaffold all agent files: planner, generator, executor, orchestrator</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright init-agents --loop=vscode</code><div class="desc">Init with VS Code integration — creates launch.json + tasks.json</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright init-agents --loop=ci</code><div class="desc">Init configured for CI/CD pipeline execution</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright init-agents --loop=headless</code><div class="desc">Init in headless mode for server environments</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright init-agents --type=planner</code><div class="desc">Scaffold only the Planner agent</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright init-agents --type=generator</code><div class="desc">Scaffold only the Generator agent</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright init-agents --type=executor</code><div class="desc">Scaffold only the Executor agent</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright init-agents --type=critic</code><div class="desc">Scaffold only the Critic (self-healing) agent</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🗺️</span><h3>Planner Agent</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npx playwright agent plan --goal="login and checkout"</code><div class="desc">Converts goal → step-by-step JSON plan</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npx playwright agent plan --goal="fill form" --url="http://localhost:3000"</code><div class="desc">Plan against a specific URL</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npx playwright agent plan --output=plan.json</code><div class="desc">Save generated plan to JSON file</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npx playwright agent plan --model=claude-3-5-sonnet</code><div class="desc">Use Claude as Planner LLM</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npx playwright agent plan --model=gpt-4o</code><div class="desc">Use GPT-4o as Planner LLM</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npx playwright agent plan --from-story=story.md</code><div class="desc">Generate plan from a user story markdown file</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">⚡</span><h3>Generator Agent</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>npx playwright agent generate --plan=plan.json</code><div class="desc">Generate Playwright test code from plan file</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>npx playwright agent generate --output=tests/generated.spec.ts</code><div class="desc">Save generated spec to custom path</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>npx playwright agent generate --url="http://localhost:3000" --goal="test login"</code><div class="desc">Generate test from URL + goal directly</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>npx playwright agent generate --format=pom</code><div class="desc">Generate with Page Object Model pattern</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>npx playwright agent generate --format=flat</code><div class="desc">Generate flat test file (no POM)</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>npx playwright agent generate --watch</code><div class="desc">Watch mode — regenerate when plan changes</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🏃</span><h3>Executor Agent</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npx playwright agent execute --plan=plan.json</code><div class="desc">Execute plan directly in browser</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npx playwright agent execute --headed</code><div class="desc">Execute with visible browser</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npx playwright agent execute --slow-mo=500</code><div class="desc">Add 500ms delay between actions</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npx playwright agent execute --max-steps=20</code><div class="desc">Limit agent to N steps</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npx playwright agent execute --self-heal</code><div class="desc">Enable Critic to auto-fix failures</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npx playwright agent execute --screenshot-each-step</code><div class="desc">Screenshot after every action</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npx playwright agent execute --output=results.json</code><div class="desc">Save execution results to file</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🔁</span><h3>Full Loop Run</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright agent run --goal="test checkout" --url="http://localhost:3000"</code><div class="desc">Full loop: Plan → Generate → Execute</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright agent run --loop=vscode --watch</code><div class="desc">VS Code watch mode — auto-rerun on change</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright agent run --loop=vscode --debug</code><div class="desc">VS Code debugger attached</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright agent run --loop=ci --reporter=junit</code><div class="desc">CI mode with JUnit output</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright agent run --config=agent.config.ts</code><div class="desc">Use custom agent config file</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx playwright agent run --parallel=3</code><div class="desc">Run 3 agent loops in parallel</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🖥️</span><h3>VS Code Loop Integration</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>npx playwright init-agents --loop=vscode</code><div class="desc">Scaffold with .vscode/launch.json + tasks.json pre-configured</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>npx playwright agent run --loop=vscode --inspect</code><div class="desc">Attach Node.js inspector (breakpoints in agent code)</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>npx playwright agent run --loop=vscode --watch --headed</code><div class="desc">Watch + visible browser — ideal for local dev</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code># .vscode/tasks.json
+{
+  "label": "Run Playwright Agents",
+  "type": "shell",
+  "command": "npx playwright agent run --loop=vscode",
+  "group": "test"
+}</code><div class="desc">Wire agent run into VS Code Tasks palette</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code># .vscode/launch.json — press F5 to debug
+{
+  "type": "node",
+  "name": "Debug Playwright Agent",
+  "request": "launch",
+  "runtimeExecutable": "npx",
+  "runtimeArgs": [
+    "playwright","agent","run",
+    "--loop=vscode","--inspect"
+  ],
+  "console": "integratedTerminal"
+}</code><div class="desc">F5 to launch agent with full VS Code debugger</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🔌</span><h3>MCP Server</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npm install @playwright/mcp</code><div class="desc">Install Playwright MCP server</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx @playwright/mcp@latest</code><div class="desc">Start MCP server (Claude controls browser)</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx @playwright/mcp@latest --headless</code><div class="desc">Headless MCP server</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npx @playwright/mcp@latest --port 8931</code><div class="desc">Custom port</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code># claude_desktop_config.json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest","--headless"]
+    }
+  }
+}</code><div class="desc">Claude Desktop config to enable browser control</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">⚙️</span><h3>agent.config.ts</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>import { defineAgentConfig } from '@playwright/agents';
+
+export default defineAgentConfig({
+  loop: 'vscode',
+  model: 'claude-3-5-sonnet-20241022',
+  browser: 'chromium',
+  headless: false,
+  maxSteps: 25,
+  selfHeal: true,
+  screenshotOnStep: true,
+  outputDir: './agent-results',
+  agents: {
+    planner:   { enabled: true, temperature: 0.2 },
+    generator: { enabled: true, format: 'pom' },
+    executor:  { enabled: true, slowMo: 0 },
+    critic:    { enabled: true, maxRetries: 3 },
+  },
+});</code><div class="desc">Full agent config — all agents + VS Code loop</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════ VSCODE ══ -->
+<div class="section" id="section-vscode">
+  <h2 class="section-title">🖥️ VS Code + AI — Full Installation Guide</h2>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🧩</span><h3>Step 1 — VS Code Extensions</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>code --install-extension ms-playwright.playwright</code><div class="desc">✅ Official Playwright Test runner + explorer</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>code --install-extension GitHub.copilot</code><div class="desc">✅ GitHub Copilot inline completion</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>code --install-extension GitHub.copilot-chat</code><div class="desc">✅ Copilot Chat — generate tests via sidebar</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>code --install-extension Continue.continue</code><div class="desc">✅ Continue.dev — open-source AI, local LLMs</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>code --install-extension Codeium.codeium</code><div class="desc">✅ Codeium — free AI completion</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>code --install-extension dbaeumer.vscode-eslint</code><div class="desc">ESLint — lint generated test code</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>code --install-extension esbenp.prettier-vscode</code><div class="desc">Prettier — auto-format on save</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">📦</span><h3>Step 2 — Core Setup</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npm init playwright@latest</code><div class="desc">Scaffold Playwright project</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright install --with-deps</code><div class="desc">Install browsers + OS deps</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npm install -D typescript tsx ts-node @types/node</code><div class="desc">TypeScript + direct runner</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🗺️</span><h3>Step 3 — Planner SDKs</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npm install @anthropic-ai/sdk</code><div class="desc">Claude SDK — Planner brain</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npm install openai</code><div class="desc">OpenAI SDK — GPT-4o Planner</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npm install langchain @langchain/openai @langchain/anthropic</code><div class="desc">LangChain — chain all agents</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>npm install zod</code><div class="desc">Validate Planner JSON output</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">⚡</span><h3>Step 4 — Generator Tools</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>npm install prettier ts-morph</code><div class="desc">Format + manipulate TypeScript AST</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>npm install handlebars fs-extra</code><div class="desc">Template engine + file writing</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>npm install @typescript-eslint/parser @typescript-eslint/eslint-plugin</code><div class="desc">Lint AI-generated test code</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🏃</span><h3>Step 5 — Executor Tools</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npm install playwright</code><div class="desc">Core browser control library</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npm install vm2 isolated-vm</code><div class="desc">Sandbox AI-generated code safely</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>npm install p-retry pino execa</code><div class="desc">Retry, logging, subprocess runner</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🔌</span><h3>Step 6 — MCP</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npm install @playwright/mcp @modelcontextprotocol/sdk</code><div class="desc">MCP server + SDK</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npm install @modelcontextprotocol/server-filesystem</code><div class="desc">MCP filesystem — read/write test files</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npm install @modelcontextprotocol/server-github</code><div class="desc">MCP GitHub — create PRs with generated tests</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🧠</span><h3>Step 7 — AI Frameworks</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npm install @browserbasehq/stagehand</code><div class="desc">Stagehand — highest-level AI browser automation</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>npm install agentql</code><div class="desc">AgentQL — natural language selectors</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge new">NEW</span><code>npm install @midscene/web</code><div class="desc">Midscene.js — vision AI assertions</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npm install -D dotenv nodemon winston chalk axios cheerio</code><div class="desc">Dev utilities — config, logging, HTTP, HTML parsing</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">⚙️</span><h3>VS Code settings.json</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>{
+  "playwright.reuseBrowser": true,
+  "playwright.showTrace": true,
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "github.copilot.enable": { "*": true },
+  "continue.enableTabAutocomplete": true,
+  "files.associations": { "*.spec.ts": "typescript" }
+}</code><div class="desc">Paste into .vscode/settings.json</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🔑</span><h3>.env Template</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>ANTHROPIC_API_KEY=sk-ant-...
+OPENAI_API_KEY=sk-...
+PLAYWRIGHT_BASE_URL=http://localhost:3000
+HEADLESS=true
+AGENT_MAX_STEPS=20
+AGENT_LOOP=vscode</code><div class="desc">All env vars (add .env to .gitignore!)</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="icon">🚀</span><h3>⚡ One-Command Full Install</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>mkdir pw-ai-agent && cd pw-ai-agent && npm init -y
+npm init playwright@latest
+npx playwright install --with-deps
+npm install -D typescript tsx ts-node @types/node
+npm install @anthropic-ai/sdk openai langchain zod
+npm install prettier ts-morph fs-extra handlebars
+npm install vm2 p-retry pino execa
+npm install @playwright/mcp @modelcontextprotocol/sdk
+npm install @browserbasehq/stagehand agentql
+npm install -D dotenv nodemon winston chalk axios</code><div class="desc">🎯 Everything in one block</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge vscode">VSCODE</span><code>code --install-extension ms-playwright.playwright && \
+code --install-extension GitHub.copilot && \
+code --install-extension GitHub.copilot-chat && \
+code --install-extension Continue.continue && \
+code --install-extension esbenp.prettier-vscode</code><div class="desc">🧩 All VS Code extensions in one line</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════ ARCHITECTURE ══ -->
+<div class="section" id="section-agentarch">
+  <h2 class="section-title">🧩 Agent Architecture — Code Patterns</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">🗺️</span><h3>Planner Agent</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge planner">PLANNER</span><code>async function plannerAgent(goal: string, html: string) {
+  const res = await claude.messages.create({
+    model: 'claude-3-5-sonnet-20241022',
+    max_tokens: 1024,
+    messages: [{ role: 'user',
+      content: `Goal: ${goal}\nPage: ${html}\nReturn JSON plan only.`
+    }]
+  });
+  return JSON.parse(res.content[0].text);
+  // returns: { steps: [{ action, target, value }] }
+}</code><div class="desc">LLM decomposes goal into ordered steps</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">⚡</span><h3>Generator Agent</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge generator">GENERATOR</span><code>async function generatorAgent(step: Step, html: string) {
+  const res = await openai.chat.completions.create({
+    model: 'gpt-4o',
+    messages: [
+      { role: 'system',
+        content: 'Output ONLY Playwright TypeScript. No markdown.' },
+      { role: 'user',
+        content: `Step: ${JSON.stringify(step)}\nHTML: ${html}` }
+    ]
+  });
+  return res.choices[0].message.content;
+}</code><div class="desc">Converts each step into executable Playwright code</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🏃</span><h3>Executor Agent</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge executor">EXECUTOR</span><code>async function executorAgent(page: Page, code: string) {
+  try {
+    const fn = new Function('page',
+      `return (async()=>{ ${code} })()`);
+    await fn(page);
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message };
+  }
+}</code><div class="desc">Safely runs LLM-generated Playwright code</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🧐</span><h3>Critic / Self-Heal</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge agent">AGENT</span><code>async function criticAgent(
+  step: Step, failedCode: string, error: string
+) {
+  const res = await claude.messages.create({
+    model: 'claude-3-5-sonnet-20241022',
+    max_tokens: 512,
+    messages: [{ role: 'user',
+      content: `Fix:\n${failedCode}\nError: ${error}\nReturn only code.`
+    }]
+  });
+  return res.content[0].text;
+}</code><div class="desc">Diagnoses error, returns healed code</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🔁</span><h3>Orchestrator — Full Loop</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>async function runAgentLoop(goal: string, url: string) {
+  const browser = await chromium.launch({ headless: false });
+  const page = await browser.newPage();
+  await page.goto(url);
+
+  const plan = await plannerAgent(goal, await page.content());
+
+  for (const step of plan.steps) {
+    const code = await generatorAgent(step, await page.content());
+    const result = await executorAgent(page, code);
+
+    if (!result.success) {
+      const fixed = await criticAgent(step, code, result.error);
+      await executorAgent(page, fixed);
+    }
+  }
+  await browser.close();
+}</code><div class="desc">Plan → Generate → Execute → Self-Heal loop</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PROMPTS ══ -->
+<div class="section" id="section-prompts">
+  <h2 class="section-title">💬 Generic Prompts for Playwright AI Agents</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">🗺️</span><h3>Planner Prompts</h3></div>
+      <div class="card-body">
+        <div class="prompt-box" onclick="copyPrompt(this)">
+          <div class="prompt-label">Goal → Test Plan</div>
+          <code>You are a QA automation planner.
+Break this goal into atomic test steps.
+Each step: action (click/fill/navigate/assert/wait), target, expected outcome.
+Return JSON only.
+Goal: [GOAL]
+URL: [URL]</code>
+          <div class="desc">Turn any goal into a structured JSON test plan</div>
+        </div>
+        <div class="prompt-box" onclick="copyPrompt(this)">
+          <div class="prompt-label">Feature → Test Cases</div>
+          <code>Generate test cases for this feature.
+Include: happy path, edge cases, error states, boundaries.
+Feature: [FEATURE]
+Return JSON: { id, title, steps[], priority }</code>
+          <div class="desc">Full test coverage from a feature description</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">⚡</span><h3>Generator Prompts</h3></div>
+      <div class="card-body">
+        <div class="prompt-box" onclick="copyPrompt(this)">
+          <div class="prompt-label">HTML → Best Selector</div>
+          <code>Given this HTML, write the best Playwright locator.
+Prefer: getByRole > getByLabel > getByText > CSS.
+HTML: [HTML]
+Target: [ELEMENT]
+Return only the locator, no explanation.</code>
+          <div class="desc">Find the best locator for any element</div>
+        </div>
+        <div class="prompt-box" onclick="copyPrompt(this)">
+          <div class="prompt-label">User Story → Spec File</div>
+          <code>Convert to complete Playwright TypeScript spec.
+Include: imports, describe, beforeEach, tests, assertions.
+User Story: [STORY]
+Base URL: [URL]
+Return only .spec.ts content.</code>
+          <div class="desc">Full spec from user story</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🐛</span><h3>Critic / Debug Prompts</h3></div>
+      <div class="card-body">
+        <div class="prompt-box" onclick="copyPrompt(this)">
+          <div class="prompt-label">Fix Failing Test</div>
+          <code>Fix this Playwright test.
+Code: [CODE]
+Error: [ERROR]
+HTML: [HTML]
+Rules: stable selectors, add waits if timing.
+Return only corrected code.</code>
+          <div class="desc">Auto-heal a broken test</div>
+        </div>
+        <div class="prompt-box" onclick="copyPrompt(this)">
+          <div class="prompt-label">Single Action Decision</div>
+          <code>Decide the next single browser action.
+Goal: [GOAL]  URL: [URL]  Elements: [JSON]
+Return JSON:
+{ "action": "click|fill|navigate|scroll|done",
+  "target": "...", "value": "...", "reasoning": "..." }</code>
+          <div class="desc">Core decision prompt for agent loop</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">♻️</span><h3>Refactor Prompts</h3></div>
+      <div class="card-body">
+        <div class="prompt-box" onclick="copyPrompt(this)">
+          <div class="prompt-label">Refactor to Best Practices</div>
+          <code>Refactor this Playwright test:
+- Use Page Object Model
+- Replace CSS with getByRole/getByLabel
+- Remove hardcoded waits
+- Add missing assertions
+Code: [CODE]
+Return improved complete file.</code>
+          <div class="desc">Upgrade legacy tests</div>
+        </div>
+        <div class="prompt-box" onclick="copyPrompt(this)">
+          <div class="prompt-label">DOM → Page Object Model</div>
+          <code>Generate a Playwright POM class.
+Locator properties, action methods, assertion helpers.
+Page: [NAME]
+HTML: [HTML]
+Return complete TypeScript class.</code>
+          <div class="desc">Auto-generate POM from HTML</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ SELECTORS ══ -->
+<div class="section" id="section-selectors">
+  <h2 class="section-title">Selectors &amp; Locators</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">🎯</span><h3>Recommended Locators</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.getByRole('button', { name: 'Submit' })</code><div class="desc">By ARIA role — most robust</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.getByText('Welcome back')</code><div class="desc">By visible text</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.getByLabel('Email address')</code><div class="desc">By form label</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.getByPlaceholder('Enter email')</code><div class="desc">By placeholder</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.getByTestId('submit-btn')</code><div class="desc">By data-testid</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🔍</span><h3>CSS &amp; XPath</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.locator('.btn-primary')</code><div class="desc">CSS class</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.locator('input[type="email"]')</code><div class="desc">Attribute selector</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.locator('xpath=//button[text()="Login"]')</code><div class="desc">XPath</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.locator('ul > li').nth(2)</code><div class="desc">Nth element (0-indexed)</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>page.locator('li').filter({ hasText: 'Admin' })</code><div class="desc">Filter by text</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ ACTIONS ══ -->
+<div class="section" id="section-actions">
+  <h2 class="section-title">Actions &amp; Interactions</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">🖱️</span><h3>Mouse &amp; Click</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.click()</code><div class="desc">Single click</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.dblclick()</code><div class="desc">Double click</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.click({ button: 'right' })</code><div class="desc">Right click</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.hover()</code><div class="desc">Hover</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.dragTo(target)</code><div class="desc">Drag and drop</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">⌨️</span><h3>Keyboard &amp; Forms</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.fill('text')</code><div class="desc">Fill input (clears first)</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.press('Enter')</code><div class="desc">Press a key</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.selectOption('value')</code><div class="desc">Select dropdown</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.check()</code><div class="desc">Check checkbox</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await locator.setInputFiles('file.pdf')</code><div class="desc">Upload file</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">📄</span><h3>Navigation</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await page.goto('https://example.com')</code><div class="desc">Navigate to URL</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await page.goBack()</code><div class="desc">Browser back</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await page.waitForURL('**/dashboard')</code><div class="desc">Wait for URL pattern</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await page.waitForLoadState('networkidle')</code><div class="desc">Wait for network idle</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await page.screenshot({ path: 'screen.png' })</code><div class="desc">Take screenshot</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ ASSERTIONS ══ -->
+<div class="section" id="section-assertions">
+  <h2 class="section-title">Assertions &amp; Expect</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">✅</span><h3>Element Assertions</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(locator).toBeVisible()</code><div class="desc">Element is visible</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(locator).toBeHidden()</code><div class="desc">Element is hidden</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(locator).toBeEnabled()</code><div class="desc">Element is enabled</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(locator).toHaveText('Hello')</code><div class="desc">Exact text match</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(locator).toContainText('Hell')</code><div class="desc">Contains text</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(locator).toHaveValue('email@test.com')</code><div class="desc">Input value</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(locator).toHaveCount(5)</code><div class="desc">Matches N elements</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(locator).toHaveAttribute('href', '/home')</code><div class="desc">Has attribute value</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🌍</span><h3>Page Assertions</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(page).toHaveTitle(/Dashboard/)</code><div class="desc">Title matches regex</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(page).toHaveURL('https://app.com/home')</code><div class="desc">URL exact match</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(page).toHaveURL(/\/dashboard/)</code><div class="desc">URL regex match</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await expect(response).toBeOK()</code><div class="desc">HTTP 2xx response</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ CONFIG ══ -->
+<div class="section" id="section-config">
+  <h2 class="section-title">Configuration</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">⚙️</span><h3>playwright.config.ts</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: 'html',
+  use: {
+    baseURL: 'http://localhost:3000',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit',   use: { ...devices['Desktop Safari'] } },
+    { name: 'Mobile',   use: { ...devices['iPhone 14'] } },
+  ],
+});</code><div class="desc">Full production config</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">🔐</span><h3>Auth &amp; Storage State</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await page.context().storageState({ path: 'auth.json' });</code><div class="desc">Save cookies + localStorage</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>// In playwright.config.ts:
+use: { storageState: 'auth.json' }</code><div class="desc">Reuse auth in all tests</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ NETWORK ══ -->
+<div class="section" id="section-network">
+  <h2 class="section-title">Network &amp; Mocking</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">🌐</span><h3>Intercept &amp; Mock</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await page.route('**/api/users', route =>
+  route.fulfill({ json: [{ id: 1, name: 'Alice' }] }));</code><div class="desc">Mock API response</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await page.route('**/*.png', route => route.abort());</code><div class="desc">Block all images</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>const [req] = await Promise.all([
+  page.waitForRequest('**/api/login'),
+  page.click('#login-btn'),
+]);</code><div class="desc">Capture outgoing request</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>const [res] = await Promise.all([
+  page.waitForResponse('**/api/data'),
+  page.click('#load'),
+]);
+console.log(await res.json());</code><div class="desc">Inspect API response body</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ DEBUG ══ -->
+<div class="section" id="section-debug">
+  <h2 class="section-title">Debugging</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">🐛</span><h3>Debug Commands</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --debug</code><div class="desc">Open Playwright Inspector</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>PWDEBUG=1 npx playwright test</code><div class="desc">Force debug via env var</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>await page.pause()</code><div class="desc">Pause execution — opens Inspector</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --trace on</code><div class="desc">Record trace for all tests</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright show-trace trace.zip</code><div class="desc">View trace file in browser</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>test.only('focus', async ({ page }) => { ... });</code><div class="desc">Run only this test</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge ts">TS</span><code>test.skip('skip', async ({ page }) => { ... });</code><div class="desc">Skip this test</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ CI/CD ══ -->
+<div class="section" id="section-ci">
+  <h2 class="section-title">CI/CD Integration</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header"><span class="icon">🚀</span><h3>GitHub Actions</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>name: Playwright Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30</code><div class="desc">Full GitHub Actions workflow</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="icon">⚡</span><h3>Docker &amp; Sharding</h3></div>
+      <div class="card-body">
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>FROM mcr.microsoft.com/playwright:v1.50.0-jammy</code><div class="desc">Official Playwright Docker image</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright test --shard=1/4</code><div class="desc">Split into 4 parallel shards</div></div>
+        <div class="cmd" onclick="copyCmd(this)"><span class="badge cli">CLI</span><code>npx playwright merge-reports --reporter html ./blobs</code><div class="desc">Merge all shard reports</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+<div class="copy-toast" id="toast">📋 Copied!</div>
+
+<script>
+(function() {
+  // ── Tab switching ───────────────────────────────────────────
+  var container = document.getElementById('tabsContainer');
+  container.addEventListener('click', function(e) {
+    var tab = e.target.closest('.tab');
+    if (!tab || !tab.dataset.section) return;
+    var name = tab.dataset.section;
+
+    document.querySelectorAll('.tab').forEach(function(t) {
+      t.classList.remove('active');
+    });
+    document.querySelectorAll('.section').forEach(function(s) {
+      s.classList.remove('active');
+    });
+
+    tab.classList.add('active');
+    var sec = document.getElementById('section-' + name);
+    if (sec) sec.classList.add('active');
+  });
+
+  // ── Copy ───────────────────────────────────────────────────
+  function showToast() {
+    var t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 1600);
+  }
+
+  window.copyCmd = function(el) {
+    var code = el.querySelector('code');
+    if (!code) return;
+    navigator.clipboard.writeText(code.innerText).then(showToast);
+  };
+
+  window.copyPrompt = function(el) {
+    var code = el.querySelector('code');
+    if (!code) return;
+    navigator.clipboard.writeText(code.innerText).then(showToast);
+  };
+
+  // ── Search ─────────────────────────────────────────────────
+  var _activeSection = 'install';
+
+  window.filterCards = function() {
+    var q = document.getElementById('searchInput').value.toLowerCase().trim();
+
+    if (!q) {
+      document.querySelectorAll('.section').forEach(function(s) {
+        s.classList.remove('active');
+      });
+      var active = document.getElementById('section-' + _activeSection);
+      if (active) active.classList.add('active');
+      document.querySelectorAll('.cmd, .prompt-box, .card').forEach(function(el) {
+        el.style.display = '';
+      });
+      return;
+    }
+
+    // track active for when search clears
+    var at = document.querySelector('.tab.active');
+    if (at && at.dataset.section) _activeSection = at.dataset.section;
+
+    document.querySelectorAll('.section').forEach(function(s) {
+      s.classList.add('active');
+    });
+
+    document.querySelectorAll('.cmd, .prompt-box').forEach(function(item) {
+      item.style.display = item.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+
+    document.querySelectorAll('.card').forEach(function(card) {
+      var hasVisible = Array.from(card.querySelectorAll('.cmd, .prompt-box'))
+        .some(function(i) { return i.style.display !== 'none'; });
+      card.style.display = hasVisible ? '' : 'none';
+    });
+  };
+})();
+</script>
+</body>
+</html>
